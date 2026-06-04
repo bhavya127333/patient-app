@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediIntake — AI Patient Intake Assistant</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --blue: #0284C7;
+            --blue-light: #0EA5E9;
+            --blue-pale: #E0F2FE;
+            --slate: #334155;
+            --slate-light: #64748B;
+            --slate-lighter: #94A3B8;
+            --bg: #FFFFFF;
+            --surface: #F8FAFC;
+            --border: #E2E8F0;
+            --green: #10B981;
+            --amber: #F59E0B;
+            --red: #EF4444;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--slate);
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6%;
+            height: 68px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            color: var(--slate);
+            text-decoration: none;
+        }
+
+        .nav-logo span {
+            color: var(--blue);
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--blue);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--slate-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--blue);
+        }
+
+        .nav-cta {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--slate);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: var(--blue-pale);
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #0369A1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(2, 132, 199, .3);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 6% 60px;
+            background: linear-gradient(160deg, #FFFFFF 0%, #F8FAFC 56%, #EAF6FB 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -80px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(14, 165, 233, .12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: 10%;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(2, 132, 199, .08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--blue-pale);
+            color: var(--blue);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border: 1px solid rgba(14, 165, 233, .25);
+            animation: fadeUp .6s ease both;
+        }
+
+        .hero-badge::before {
+            content: '●';
+            font-size: .55rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            line-height: 1.12;
+            color: var(--slate);
+            margin-bottom: 20px;
+            animation: fadeUp .6s .1s ease both;
+        }
+
+        h1 em {
+            color: var(--blue);
+            font-style: italic;
+        }
+
+        .hero-sub {
+            font-size: 1.05rem;
+            color: var(--slate-light);
+            line-height: 1.7;
+            margin-bottom: 36px;
+            animation: fadeUp .6s .2s ease both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            animation: fadeUp .6s .3s ease both;
+        }
+
+        .btn-lg {
+            padding: 13px 28px;
+            font-size: 0.95rem;
+            border-radius: 10px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 56px;
+            animation: fadeUp .6s .4s ease both;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-num {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--slate);
+            font-weight: 400;
+        }
+
+        .stat-num span {
+            color: var(--blue);
+        }
+
+        .stat-label {
+            font-size: .78rem;
+            color: var(--slate-lighter);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn .8s .3s ease both;
+        }
+
+        .mock-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 22px 70px rgba(15, 23, 42, .10), 0 4px 16px rgba(2, 132, 199, .08);
+            padding: 28px;
+            width: 320px;
+            border: 1px solid var(--border);
+        }
+
+        .mock-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mock-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: .85rem;
+        }
+
+        .mock-title {
+            font-weight: 600;
+            font-size: .9rem;
+        }
+
+        .mock-sub {
+            font-size: .75rem;
+            color: var(--slate-lighter);
+        }
+
+        .mock-msg {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: .82rem;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .msg-ai {
+            background: var(--surface);
+            color: var(--slate);
+            border-radius: 4px 14px 14px 14px;
+        }
+
+        .msg-user {
+            background: var(--blue);
+            color: #fff;
+            border-radius: 14px 4px 14px 14px;
+            text-align: right;
+        }
+
+        .mock-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #FEF3C7;
+            color: #92400E;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: .72rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .mock-tag.critical {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .mock-tag.mild {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ── FEATURES ── */
+        .section {
+            padding: 96px 6%;
+        }
+
+        .section-label {
+            display: inline-block;
+            color: var(--blue);
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            line-height: 1.2;
+            color: var(--slate);
+            margin-bottom: 14px;
+        }
+
+        .section-sub {
+            font-size: 1rem;
+            color: var(--slate-light);
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 56px;
+        }
+
+        .feature-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 28px;
+            transition: all .25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--blue-light));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .3s;
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 12px 40px rgba(2, 132, 199, .1);
+            transform: translateY(-4px);
+            border-color: var(--blue-pale);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            background: var(--blue-pale);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: .875rem;
+            color: var(--slate-light);
+            line-height: 1.65;
+        }
+
+        /* ── HOW IT WORKS ── */
+        .steps-section {
+            background: var(--surface);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0;
+            margin-top: 56px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 28px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue-pale), var(--blue), var(--blue-pale));
+        }
+
+        .step {
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-num {
+            width: 56px;
+            height: 56px;
+            background: var(--blue);
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, .35);
+        }
+
+        .step h4 {
+            font-size: .95rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            font-size: .82rem;
+            color: var(--slate-light);
+            line-height: 1.6;
+        }
+
+        /* ── CTA BANNER ── */
+        .cta-section {
+            background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+            padding: 80px 6%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, .07);
+            border-radius: 50%;
+        }
+
+        .cta-section h2 {
+            color: #fff;
+        }
+
+        .cta-section p {
+            color: rgba(255, 255, 255, .75);
+            max-width: 480px;
+            margin: 14px auto 32px;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .btn-white {
+            background: #fff;
+            color: var(--blue);
+        }
+
+        .btn-white:hover {
+            background: var(--blue-pale);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--slate);
+            color: rgba(255, 255, 255, .6);
+            padding: 32px 6%;
+            text-align: center;
+            font-size: .82rem;
+        }
+
+        footer span {
+            color: #fff;
+        }
+
+        /* ── FLOATING CHAT ── */
+        #chat-bubble {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 999;
+            width: 58px;
+            height: 58px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(2, 132, 199, .45);
+            transition: all .2s;
+            font-size: 1.4rem;
+        }
+
+        #chat-bubble:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 30px rgba(2, 132, 199, .55);
+        }
+
+        #chat-bubble .badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 16px;
+            height: 16px;
+            background: var(--green);
+            border-radius: 50%;
+            border: 2px solid #fff;
+            font-size: 0;
+        }
+
+        #chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 28px;
+            z-index: 998;
+            width: min(520px, calc(100vw - 32px));
+            height: min(720px, calc(100vh - 128px));
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .14);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all .25s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        #chat-window.open {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .chat-head {
+            background: linear-gradient(135deg, var(--blue), var(--blue-light));
+            padding: 16px 18px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-head .av {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .chat-head .info {
+            flex: 1;
+        }
+
+        .chat-head .title {
+            font-weight: 700;
+            font-size: .9rem;
+        }
+
+        .chat-head .sub {
+            font-size: .72rem;
+            opacity: .8;
+        }
+
+        .chat-close {
+            cursor: pointer;
+            opacity: .7;
+            font-size: 1.2rem;
+            transition: opacity .2s;
+        }
+
+        .chat-close:hover {
+            opacity: 1;
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            overflow-x: auto;
+        }
+
+        .quick-actions button {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--slate);
+            border-radius: 999px;
+            padding: 7px 10px;
+            font: 600 .76rem 'DM Sans', sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: .84rem;
+            line-height: 1.55;
+            animation: fadeUp .2s ease;
+        }
+
+        .chat-msg.ai {
+            background: var(--surface);
+            color: var(--slate);
+            align-self: flex-start;
+            border-radius: 4px 14px 14px 14px;
+        }
+
+        .chat-msg.user {
+            background: var(--blue);
+            color: #fff;
+            align-self: flex-end;
+            border-radius: 14px 4px 14px 14px;
+        }
+
+        .chat-msg.typing {
+            background: var(--surface);
+            align-self: flex-start;
+        }
+
+        .dots span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--slate-lighter);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.2s infinite;
+        }
+
+        .dots span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .dots span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: translateY(0)
+            }
+
+            40% {
+                transform: translateY(-6px)
+            }
+        }
+
+        .chat-input-wrap {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #chat-input {
+            flex: 1;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .84rem;
+            outline: none;
+            transition: border .2s;
+            resize: none;
+            background: var(--surface);
+        }
+
+        #chat-input:focus {
+            border-color: var(--blue);
+            background: #fff;
+        }
+
+        #chat-send {
+            width: 38px;
+            height: 38px;
+            background: var(--blue);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            flex-shrink: 0;
+        }
+
+        #chat-send:hover {
+            background: #0369A1;
+        }
+
+        .summary-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .summary-actions button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: .75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-export {
+            background: var(--green);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            nav .nav-links {
+                display: none;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            #chat-window {
+                width: calc(100vw - 32px);
+                right: 16px;
+            }
+
+            .steps-grid::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── NAV ── -->
+    <nav>
+        <a href="/" class="nav-logo">
+            <div class="logo-icon">🏥</div>
+            Medi<span>Intake</span>
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it Works</a>
+            <a href="/doctors">Doctors</a>
+            <a href="/register">Register</a>
+        </div>
+        <div class="nav-cta" style="display:flex; align-items:center; gap:16px;">
+            {% if user %}
+                <span style="font-size:0.875rem; font-weight:600; color:var(--slate-light);">Welcome, {{ user.name }} ({{ user.role | capitalize }})</span>
+                {% if user.role == 'doctor' %}
+                    <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                {% endif %}
+                <a href="/logout" class="btn btn-ghost">Sign Out</a>
+            {% else %}
+                <a href="/login" class="btn btn-ghost">Patient Login</a>
+                <a href="/login?role=doctor" class="btn btn-primary">Doctor Portal →</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Secure AI-assisted patient intake</div>
+            <h1>Patient intake and triage,<br><em>built for modern clinics</em></h1>
+            <p class="hero-sub">MediIntake engages patients before their appointment — collecting symptoms, history, and
+                severity — so doctors walk in fully briefed and ready to act.</p>
+            <div class="hero-actions">
+                {% if user %}
+                    <a href="javascript:void(0)" onclick="toggleChat()" class="btn btn-primary btn-lg">Start AI Intake Chat →</a>
+                {% else %}
+                    <a href="/register" class="btn btn-primary btn-lg">Start Free Intake →</a>
+                {% endif %}
+                <a href="/doctors" class="btn btn-ghost btn-lg">Find Doctors</a>
+                <a href="/login?role=doctor" class="btn btn-ghost btn-lg">Doctor Portal</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-num">60<span>%</span></div>
+                    <div class="stat-label">Less Consult Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">94<span>%</span></div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">3x<span></span></div>
+                    <div class="stat-label">Patient Throughput</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="mock-card">
+                <div class="mock-header">
+                    <div class="mock-avatar">🤖</div>
+                    <div>
+                        <div class="mock-title">AI Intake Assistant</div>
+                        <div class="mock-sub">Pre-consultation chat</div>
+                    </div>
+                </div>
+                <div class="mock-msg msg-ai">Hello! I'm your AI intake assistant. Can you describe your main symptom
+                    today?</div>
+                <div class="mock-msg msg-user">I have a high fever and severe headache since yesterday.</div>
+                <div class="mock-msg msg-ai">I understand. On a scale of 1–10, how severe is the headache? Any stiff
+                    neck or sensitivity to light?</div>
+                <div class="mock-msg msg-user">About 8/10. Yes, light hurts.</div>
+                <div class="mock-tag critical">⚠ Severity: CRITICAL — Refer immediately</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FEATURES ── -->
+    <section id="features" class="section">
+        <div class="section-label">Core Capabilities</div>
+        <h2>Everything your clinic needs,<br>before the patient arrives</h2>
+        <p class="section-sub">Nine integrated modules for symptom intake, risk scoring, hospital discovery, doctor selection, consultation queues, and admin verification.</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>Symptom Collection via Chat</h3>
+                <p>Conversational AI asks focused, one-at-a-time clinical questions covering onset, duration,
+                    progression, and intensity of every reported symptom.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏷️</div>
+                <h3>Automatic Severity Tagging</h3>
+                <p>Every intake is instantly scored as Mild, Moderate, or Critical — enabling smart patient
+                    prioritization and faster emergency triage.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Patient History Capture</h3>
+                <p>Systematically collects chronic conditions, past surgical history, known allergies, and current
+                    medications in a structured format.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>XGBoost Disease Prediction</h3>
+                <p>Machine learning model processes symptom vectors to calculate disease probability scores with high
+                    clinical accuracy across 10 condition categories.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📁</div>
+                <h3>Structured Summary & Export</h3>
+                <p>Raw conversation is compiled into physician-ready Markdown summaries, exportable as PDF reports for
+                    clinic records or referral letters.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🩺</div>
+                <h3>Doctor Risk Dashboard</h3>
+                <p>Visual analytics dashboard with bar and radar charts showing disease likelihood, triage urgency, and
+                    risk categories per patient session.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">+</div>
+                <h3>Nearby Hospital Connect</h3>
+                <p>Patients see nearby hospitals and clinic contacts matched to the likely care service they need.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">Rx</div>
+                <h3>Medicine & Prevention Notes</h3>
+                <p>Reports include preliminary medicine guidance, prevention methods, and a reminder to confirm
+                    treatment with a licensed doctor.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">Rs</div>
+                <h3>Doctor Fit & Fees</h3>
+                <p>Each prediction maps to the best specialist type and estimated consultation fee for easier planning.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ── -->
+    <section id="how-it-works" class="section steps-section">
+        <div style="text-align:center">
+            <div class="section-label">Patient Journey</div>
+            <h2>How MediIntake works</h2>
+            <p class="section-sub" style="margin:0 auto">From registration to physician briefing in under 5 minutes.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h4>Patient Registers</h4>
+                <p>Quick sign-up with name, email, and role selection.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h4>AI Chat Intake</h4>
+                <p>Floating chatbot guides through symptoms and history.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h4>ML Prediction</h4>
+                <p>XGBoost model generates disease probability scores.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <h4>Summary Generated</h4>
+                <p>Structured Markdown report created automatically.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">5</div>
+                <h4>Doctor Briefed</h4>
+                <p>Physician reviews dashboard before consultation begins.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── CTA ── -->
+    <section class="cta-section">
+        <h2>Ready to run a cleaner intake workflow?</h2>
+        <p>Use MediIntake to capture structured patient data, route consultation requests, and keep admin records synced.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <a href="/register" class="btn btn-white btn-lg">Create Free Account</a>
+            <a href="/login" class="btn btn-ghost btn-lg" style="border-color:rgba(255,255,255,.35);color:#fff">Sign In
+                →</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 <span>MediIntake</span> — AI Patient Intake System. Built for healthcare professionals.</p>
+    </footer>
+
+    <!-- ── FLOATING CHAT ── -->
+    <div id="chat-bubble" onclick="toggleChat()" title="Open AI Intake Assistant">
+        💬
+        <div class="badge"></div>
+    </div>
+
+    <div id="chat-window">
+        <div class="chat-head">
+            <div class="av">🤖</div>
+            <div class="info">
+                <div class="title">AI Intake Assistant</div>
+                <div class="sub">Powered by Groq · LLaMA 3.3</div>
+            </div>
+            <div class="chat-close" onclick="toggleChat()">✕</div>
+        </div>
+        <div id="chat-messages"></div>
+        <div class="quick-actions">
+            <button onclick="quickPrompt('I have fever and body pain')">Fever</button>
+            <button onclick="quickPrompt('I have cough and breathing difficulty')">Breathing</button>
+            <button onclick="quickPrompt('I have stomach pain, vomiting, and diarrhea')">Stomach</button>
+            <button onclick="quickPrompt('I have severe headache and dizziness')">Headache</button>
+            <button onclick="requestPatientLocation()">Use my location</button>
+        </div>
+        <!-- End Session Action Bar -->
+        <div id="chat-actions-bar" style="padding: 6px 12px; background: #F8FAFC; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: none; align-items: center; justify-content: space-between;">
+            <span style="font-size: 0.7rem; color: var(--slate-light); font-weight: 500;">Describe symptoms above</span>
+            <button onclick="triggerEndSession()" style="background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);">
+                🏁 Finish & Predict Risk
+            </button>
+        </div>
+        <div class="chat-input-wrap">
+            <textarea id="chat-input" rows="1" placeholder="Describe your symptoms..."></textarea>
+            <button id="chat-send" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        let chatOpen = false;
+        let conversationHistory = [];
+        let summaryText = '';
+        let patientLocation = null;
+
+        function quickPrompt(text) {
+            document.getElementById('chat-input').value = text;
+            sendMessage();
+        }
+
+        function requestPatientLocation() {
+            if (!navigator.geolocation) {
+                addAIMessage('Location is not supported in this browser. I can still show fallback hospital options.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    patientLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    addAIMessage('Location added. I will recommend nearby hospitals and directions after prediction.');
+                },
+                () => addAIMessage('Location permission was not granted. I will use fallback nearby hospitals.')
+            );
+        }
+
+        function toggleChat() {
+            chatOpen = !chatOpen;
+            const win = document.getElementById('chat-window');
+            win.classList.toggle('open', chatOpen);
+            if (chatOpen && conversationHistory.length === 0) {
+                setTimeout(() => addAIMessage("Hello! 👋 I'm your AI medical intake assistant. I'll help gather your symptoms before your appointment.\n\nTo begin — what is your main health concern or chief complaint today?"), 400);
+            }
+        }
+
+        function triggerEndSession() {
+            const input = document.getElementById('chat-input');
+            input.value = "generate summary";
+            sendMessage();
+            document.getElementById('chat-actions-bar').style.display = 'none';
+        }
+
+        function addAIMessage(text) {
+            const msgs = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg ai';
+            div.innerHTML = text.replace(/\n/g, '<br>').replace(/### (.+)/g, '<strong>$1</strong>');
+            msgs.appendChild(div);
+
+            if (text.includes('### Chief Complaint') || text.includes('### Symptom')) {
+                summaryText = text;
+                addExportButton(div);
+                submitIntakeAutomatically(text);
+            }
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function parseSummaryField(text, fieldName) {
+            const regex = new RegExp(`### ${fieldName}[\\r\\n]+([\\s\\S]*?)(?:[\\r\\n]+###|$)`);
+            const match = text.match(regex);
+            return match ? match[1].trim() : '';
+        }
+
+        async function submitIntakeAutomatically(text) {
+            const chiefComplaint = parseSummaryField(text, 'Chief Complaint') || 'Symptom Consultation';
+            const severityText = parseSummaryField(text, 'Severity Assessment') || 'mild';
+            
+            let cleanSeverity = 'mild';
+            const sevLower = severityText.toLowerCase();
+            if (sevLower.includes('critical') || sevLower.includes('emergency')) {
+                cleanSeverity = 'critical';
+            } else if (sevLower.includes('moderate')) {
+                cleanSeverity = 'moderate';
+            }
+            
+            try {
+                const predRes = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symptoms: text, severity: cleanSeverity })
+                });
+                const predData = await predRes.json();
+                
+                const topPred = predData.predictions && predData.predictions.length > 0 
+                    ? predData.predictions[0] 
+                    : { disease: 'Unknown Condition', probability: 0.0 };
+                
+                const submitRes = await fetch('/submit_intake', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chief_complaint: chiefComplaint,
+                        symptoms: text,
+                        severity: cleanSeverity,
+                        prediction: topPred.disease,
+                        confidence: topPred.probability,
+                        summary: text
+                    })
+                });
+                const submitData = await submitRes.json();
+                
+                if (submitData.success) {
+                    const statusDiv = document.createElement('div');
+                    statusDiv.className = 'chat-msg ai';
+                    statusDiv.style.background = '#F0FDFA';
+                    statusDiv.style.border = '1px solid #14B8A6';
+                    statusDiv.style.color = '#0F766E';
+                    statusDiv.style.padding = '16px';
+                    statusDiv.style.borderRadius = '14px';
+                    statusDiv.style.marginTop = '10px';
+                    
+                    let predictionsHTML = '';
+                    if (predData.predictions && predData.predictions.length > 0) {
+                        predictionsHTML = `
+                            <div style="margin-top:12px; border-top:1px solid rgba(20,184,166,0.25); padding-top:12px;">
+                                <strong style="font-size:0.85rem; color:#0F766E;">📊 XGBoost Risk Analysis:</strong>
+                                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                                    ${predData.predictions.slice(0, 3).map((p, idx) => `
+                                        <div>
+                                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; margin-bottom:2px;">
+                                                <span>${idx === 0 ? '🏆 ' : ''}${p.disease}</span>
+                                                <span>${p.probability}%</span>
+                                            </div>
+                                            <div style="width:100%; height:6px; background:#E6F4F1; border-radius:3px; overflow:hidden;">
+                                                <div style="height:100%; background:#0D9488; width:${p.probability}%; border-radius:3px;"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const guidanceHTML = topPred.doctor ? `
+                        <div style="margin-top:12px; border-top:1px solid rgba(20,184,166,0.25); padding-top:12px;">
+                            <strong style="font-size:0.85rem; color:#0F766E;">Care Planning:</strong>
+                            <div style="margin-top:8px; font-size:0.75rem; line-height:1.5;">
+                                <div><strong>Risk:</strong> ${topPred.risk.level} (${topPred.risk.score}/100) - ${topPred.risk.triage}</div>
+                                <div><strong>Best doctor:</strong> ${topPred.doctor} · ${topPred.consultation_fee}</div>
+                                <div><strong>Medicines:</strong> ${topPred.medicines.join('; ')}</div>
+                                <div><strong>Prevention:</strong> ${topPred.prevention.join('; ')}</div>
+                                <div><strong>Nearby hospitals:</strong> ${topPred.nearby_hospitals.map(h => `${h.name}, ${h.area} (${h.distance_km} km, ${h.phone})`).join('; ')}</div>
+                            </div>
+                        </div>
+                    ` : '';
+                    const locationHTML = await buildNearbyHospitalHTML(topPred);
+                    
+                    statusDiv.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:1.2rem;">🏥</span>
+                            <strong>Intake Submitted Successfully!</strong>
+                        </div>
+                        <p style="font-size:0.78rem; margin-top:6px; line-height:1.4;">
+                            Your clinical report has been securely saved and synced to your physician's dashboard.
+                        </p>
+                        ${predictionsHTML}
+                        ${guidanceHTML}
+                        ${locationHTML}
+                        <p style="font-size:0.68rem; margin-top:10px; font-style:italic; opacity:0.8; line-height:1.3;">
+                            *Disclaimer: This is an AI-powered preliminary analysis. Please consult your physician for clinical diagnosis.
+                        </p>
+                    `;
+                    document.getElementById('chat-messages').appendChild(statusDiv);
+                    document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+                }
+            } catch (e) {
+                console.error("Failed to automatically submit intake:", e);
+            }
+        }
+
+        function addExportButton(parentDiv) {
+            const wrap = document.createElement('div');
+            wrap.className = 'summary-actions';
+            const btn = document.createElement('button');
+            btn.className = 'btn-export';
+            btn.textContent = '📄 Export Report';
+            btn.onclick = exportReport;
+            wrap.appendChild(btn);
+            parentDiv.appendChild(wrap);
+        }
+
+        async function buildNearbyHospitalHTML(topPred) {
+            try {
+                const body = { disease: topPred.disease };
+                if (patientLocation) Object.assign(body, patientLocation);
+                const res = await fetch('/nearby_hospitals', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                const hospitals = data.hospitals || topPred.nearby_hospitals || [];
+                return `
+                    <div style="margin-top:12px; border-top:1px solid rgba(20,184,166,0.25); padding-top:12px;">
+                        <strong style="font-size:0.85rem; color:#0F766E;">Nearest Hospitals & Directions:</strong>
+                        <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+                            ${hospitals.slice(0, 4).map(h => `
+                                <div style="font-size:0.75rem; line-height:1.45; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:8px; padding:8px;">
+                                    <strong>${h.name}</strong><br>${h.area || 'Nearby'} ${h.rating ? `· Rating ${h.rating}` : ''}<br>
+                                    ${h.phone || ''} ${h.directions_url ? `<br><a href="${h.directions_url}" target="_blank" style="color:#0369A1;font-weight:700;">Get Directions</a>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function exportReport() {
+            const blob = new Blob([summaryText.replace(/<[^>]*>/g, '')], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url;
+            a.download = 'intake_summary_' + Date.now() + '.txt'; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showTyping() {
+            const msgs = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg typing'; div.id = 'typing-indicator';
+            div.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+            msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function removeTyping() {
+            const t = document.getElementById('typing-indicator');
+            if (t) t.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const msgs = document.getElementById('chat-messages');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg user';
+            userDiv.textContent = text;
+            msgs.appendChild(userDiv);
+            input.value = ''; msgs.scrollTop = msgs.scrollHeight;
+
+            conversationHistory.push({ role: 'user', content: text });
+            showTyping();
+
+            // Display End Session bar after user sends the first symptom details
+            if (conversationHistory.length >= 1) {
+                document.getElementById('chat-actions-bar').style.display = 'flex';
+            }
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: conversationHistory, type: 'patient' })
+                });
+                const data = await res.json();
+                removeTyping();
+                const reply = data.reply || 'Sorry, I had trouble responding. Please try again.';
+                addAIMessage(reply);
+                conversationHistory.push({ role: 'assistant', content: reply });
+            } catch (e) {
+                removeTyping();
+                addAIMessage('⚠️ Connection error. Please check your network and try again.');
+            }
+        }
+
+        document.getElementById('chat-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+    </script>
+</body>
+
+</html>

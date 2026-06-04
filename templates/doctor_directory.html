@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors - MediIntake</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root { --blue:#0284C7; --bg:#F8FAFC; --surface:#fff; --border:#E2E8F0; --slate:#334155; --muted:#64748B; --green:#10B981; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'DM Sans', sans-serif; background:var(--bg); color:var(--slate); }
+        nav { height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 6%; background:#fff; border-bottom:1px solid var(--border); }
+        .logo { font-family:'DM Serif Display', serif; font-size:1.35rem; color:var(--slate); text-decoration:none; }
+        .logo span { color:var(--blue); }
+        .btn { border:1px solid var(--border); border-radius:8px; padding:9px 14px; color:var(--slate); text-decoration:none; font-weight:700; font-size:.86rem; background:#fff; }
+        main { padding:40px 6%; max-width:1180px; margin:auto; }
+        h1 { font-family:'DM Serif Display', serif; font-size:2.3rem; margin-bottom:8px; }
+        .sub { color:var(--muted); margin-bottom:28px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+        .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px; }
+        .top { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+        .avatar { width:48px; height:48px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; }
+        h3 { font-size:1rem; }
+        .meta { color:var(--muted); font-size:.84rem; line-height:1.55; }
+        .portfolio { margin-top:14px; color:var(--slate); font-size:.86rem; line-height:1.6; }
+        .consult { margin-top:16px; width:100%; border:none; border-radius:8px; background:var(--green); color:#fff; padding:10px; font-weight:800; cursor:pointer; }
+        .empty { background:#fff; border:1px solid var(--border); border-radius:8px; padding:24px; color:var(--muted); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a class="logo" href="/">Medi<span>Intake</span></a>
+        <a class="btn" href="/">Back Home</a>
+    </nav>
+    <main>
+        <h1>Choose a Doctor</h1>
+        <p class="sub">Review department, experience, current hospital, and portfolio before consultation.</p>
+        {% if doctors %}
+        <div class="grid">
+            {% for d in doctors %}
+            <div class="card">
+                <div class="top">
+                    <div class="avatar">{{ d.name[:1] }}</div>
+                    <div>
+                        <h3>Dr. {{ d.name }}</h3>
+                        <div class="meta">{{ d.department or 'General Medicine' }}</div>
+                    </div>
+                </div>
+                <div class="meta">{{ d.experience_years or 0 }} years experience</div>
+                <div class="meta">{{ d.hospital or 'Hospital not specified' }}</div>
+                <p class="portfolio">{{ d.portfolio or 'Portfolio will be updated soon.' }}</p>
+                <button class="consult" onclick="alert('Submit your AI intake first. The doctor will review and accept your consultation from the dashboard.')">Request Consultation</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">No doctor profiles registered yet.</div>
+        {% endif %}
+    </main>
+</body>
+</html>

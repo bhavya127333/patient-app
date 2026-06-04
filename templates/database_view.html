@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database View - MediIntake</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#F8FAFC; color:#334155; margin:0; }
+        header { background:#fff; border-bottom:1px solid #E2E8F0; padding:18px 32px; display:flex; justify-content:space-between; align-items:center; }
+        a { color:#0284C7; font-weight:700; text-decoration:none; }
+        main { padding:28px 32px; }
+        h1 { margin:0; font-size:1.4rem; }
+        h2 { margin:28px 0 12px; font-size:1rem; }
+        .table-wrap { overflow:auto; background:#fff; border:1px solid #E2E8F0; border-radius:8px; }
+        table { width:100%; border-collapse:collapse; min-width:900px; }
+        th, td { padding:10px 12px; border-bottom:1px solid #E2E8F0; text-align:left; font-size:.84rem; }
+        th { background:#F1F5F9; color:#64748B; text-transform:uppercase; font-size:.72rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Database Viewer</h1>
+        <a href="/dashboard">Back to Dashboard</a>
+    </header>
+    <main>
+        <h2>Users</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Experience</th><th>Hospital</th></tr></thead>
+                <tbody>
+                    {% for u in data.users %}
+                    <tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.department }}</td><td>{{ u.experience_years }}</td><td>{{ u.hospital }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h2>Patient Intakes</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Patient</th><th>Email</th><th>Complaint</th><th>Severity</th><th>Prediction</th><th>Risk</th><th>Doctor</th><th>Status</th><th>Created</th></tr></thead>
+                <tbody>
+                    {% for i in data.intakes %}
+                    <tr><td>{{ i.id }}</td><td>{{ i.patient_name }}</td><td>{{ i.patient_email }}</td><td>{{ i.chief_complaint }}</td><td>{{ i.severity }}</td><td>{{ i.prediction }} ({{ i.confidence }}%)</td><td>{{ i.risk_level }} {{ i.risk_score }}</td><td>{{ i.recommended_doctor }}</td><td>{{ i.consultation_status }}</td><td>{{ i.created_at }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
